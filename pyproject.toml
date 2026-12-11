@@ -1,0 +1,41 @@
+[project]
+name = "renovaite-demo"
+version = "0.1.0"
+description = "RenovAIte - Technical Proof of Concept: Data architecture demo (PostgreSQL/pgvector + SeaweedFS + LangGraph)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # PostgreSQL access
+    "sqlalchemy>=2.0.36",
+    "psycopg[binary,pool]>=3.2.3",
+    "pgvector>=0.3.6",
+    # Object storage (SeaweedFS S3 API)
+    "boto3>=1.35.0",
+    # Validation
+    "pydantic>=2.9.0",
+    # Data handling & display
+    "pandas>=2.2.0",
+    "pillow>=11.0.0",
+    "python-dotenv>=1.0.1",
+    # Local embeddings
+    "sentence-transformers>=3.2.0",
+    # Direct dependency only to pin the CPU-only build via [tool.uv.sources]
+    "torch>=2.0",
+    # Workflow / memory
+    "langgraph>=0.6.0",
+    "langgraph-checkpoint-postgres>=2.0.16",
+    # Notebook runtime
+    "ipykernel>=6.29.0",
+    "ipython>=8.28.0",
+    "jupyterlab>=4.3.0",
+    "nbformat>=5.10.0",
+    "nbclient>=0.10.0",
+]
+
+[tool.uv.sources]
+# CPU-only torch: much smaller than the default CUDA build, sufficient for MiniLM embeddings.
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

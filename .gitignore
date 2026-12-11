@@ -1,0 +1,12 @@
+# Credentials / configuration
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Embedding model cache is per-user (~/.cache), nothing to commit.

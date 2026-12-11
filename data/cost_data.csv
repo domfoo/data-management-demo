@@ -1,0 +1,11 @@
+category,item,unit,material_cost_per_unit,labor_cost_per_unit
+Demolition,Remove old wall tiles,m2,2.50,15.00
+Demolition,Remove old floor tiles,m2,2.50,18.00
+Demolition,Construction debris disposal,lump sum,80.00,0.00
+Preparation,Finishing plaster for wall substrate,m2,8.00,12.00
+Waterproofing,Liquid membrane for wet rooms (2 coats),m2,12.00,22.00
+Wall tiles,Porcelain stoneware standard white,m2,28.00,55.00
+Wall tiles,Porcelain stoneware premium stone look,m2,62.00,60.00
+Floor tiles,Porcelain stoneware R10 anthracite,m2,35.00,60.00
+Grouting,Water-repellent grout,m2,4.00,8.00
+Grouting,Silicone movement joints,lfm,6.00,15.00

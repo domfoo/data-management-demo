@@ -1,0 +1,64 @@
+name: renovaite-demo
+
+services:
+  # ------------------------------------------------------------------
+  # PostgreSQL 17 with the pgvector extension pre-installed.
+  # Data is persisted in a named Docker volume.
+  # ------------------------------------------------------------------
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: renovaite-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init_database.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # ------------------------------------------------------------------
+  # SeaweedFS: master + volume + filer + S3-compatible gateway (port 8333).
+  # Data is persisted in a named Docker volume; the application only ever
+  # talks to SeaweedFS through the S3 API, never through the volume.
+  #
+  # SeaweedFS reads S3 credentials from a JSON config file (not from env
+  # vars natively), so the entrypoint below renders /tmp/s3.json from the
+  # S3_ACCESS_KEY / S3_SECRET_KEY environment variables.
+  # ------------------------------------------------------------------
+  seaweedfs:
+    image: chrislusf/seaweedfs:3.80
+    container_name: renovaite-seaweedfs
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        printf '{"identities":[{"name":"renovaite","credentials":[{"accessKey":"%s","secretKey":"%s"}],"actions":["Admin","Read","Write","List","Tagging"]}]}' \
+          "$$S3_ACCESS_KEY" "$$S3_SECRET_KEY" > /tmp/s3.json
+        exec weed server \
+          -dir=/data \
+          -ip=seaweedfs \
+          -ip.bind=0.0.0.0 \
+          -master.volumeSizeLimitMB=1024 \
+          -volume.max=0 \
+          -filer \
+          -s3 \
+          -s3.port=8333 \
+          -s3.config=/tmp/s3.json
+    ports:
+      - "8333:8333"   # S3-compatible API
+      - "9333:9333"   # master UI (only for debugging / demonstration)
+    volumes:
+      - seaweedfs_data:/data
+
+volumes:
+  postgres_data:
+  seaweedfs_data:
